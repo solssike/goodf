@@ -1,0 +1,405 @@
+<antArtifact identifier="daily-soup-v2" type="application/vnd.ant.html" title="每日好汤 V2.0 - 家庭煲汤营养助手"> <!DOCTYPE html> <html lang="zh-CN"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"> <title>每日好汤 · 家庭煲汤营养助手</title> <meta name="description" content="每天一碗好汤，全家健康营养"> <meta name="apple-mobile-web-app-capable" content="yes"> <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"> <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍲</text></svg>"> <style> *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent} :root{ --c1:#E8654A;--c1l:#FF8A6B;--c1d:#C94A30; --c2:#F5A623;--c2l:#FFD07A; --c3:#4A9C6B;--c3l:#7BC89A; --c4:#5B8DEF; --bg:#FEF9F4;--card:#FFFFFF;--txt:#2D2016;--txtl:#9B8E82;--txts:#C4B8AD; --border:rgba(0,0,0,.06); --r:18px;--rs:12px; --sh:0 2px 20px rgba(45,32,22,.06),0 0 0 1px rgba(0,0,0,.03); --shh:0 8px 30px rgba(45,32,22,.12); } html{scroll-behavior:smooth} body{ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg);color:var(--txt);line-height:1.6; overflow-x:hidden;padding-bottom:90px; max-width:500px;margin:0 auto; min-height:100vh; } @media(min-width:500px){body{box-shadow:0 0 60px rgba(0,0,0,.06)}}
+/* ===== Animations ===== */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@keyframes bounceIn{0%{transform:scale(0) rotate(-20deg);opacity:0}50%{transform:scale(1.15) rotate(5deg)}70%{transform:scale(.95)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes confetti{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(120vh) rotate(720deg);opacity:0}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes glow{0%,100%{box-shadow:0 0 20px rgba(232,101,74,.3)}50%{box-shadow:0 0 40px rgba(232,101,74,.5)}}
+.anim-fadeup{animation:fadeUp .5s ease both}
+.anim-scale{animation:scaleIn .4s ease both}
+
+/* ===== Header ===== */
+.header{
+background:linear-gradient(135deg,var(--c1) 0%,var(--c1l) 50%,var(--c2) 100%);
+color:#fff;padding:0 20px;position:sticky;top:0;z-index:100;
+overflow:hidden;
+}
+.header-inner{padding:16px 0 20px;position:relative;z-index:2}
+.header h1{font-size:24px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+.header p{font-size:13px;opacity:.88;margin-top:2px}
+.header-bg{position:absolute;right:-30px;top:-30px;font-size:120px;opacity:.1;z-index:1;animation:float 4s ease-in-out infinite}
+.header-actions{display:flex;gap:8px;margin-top:10px}
+.header-pill{
+background:rgba(255,255,255,.2);backdrop-filter:blur(10px);
+border:1px solid rgba(255,255,255,.25);color:#fff;
+padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;
+cursor:pointer;transition:.2s;display:flex;align-items:center;gap:4px
+}
+.header-pill:active{transform:scale(.95);background:rgba(255,255,255,.3)}
+
+/* ===== Tab Bar ===== */
+.tab-bar{
+position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+width:100%;max-width:500px;
+background:rgba(255,255,255,.92);backdrop-filter:blur(20px);
+display:flex;border-top:1px solid var(--border);z-index:100;
+padding:4px 8px calc(4px + env(safe-area-inset-bottom));
+}
+.tab-bar button{
+flex:1;border:none;background:none;padding:6px 0;
+font-size:10px;color:var(--txts);
+display:flex;flex-direction:column;align-items:center;gap:1px;
+cursor:pointer;transition:.2s;position:relative;font-weight:500;
+}
+.tab-bar button.active{color:var(--c1);font-weight:700}
+.tab-bar button .t-icon{font-size:24px;transition:.2s}
+.tab-bar button.active .t-icon{transform:scale(1.1)}
+.tab-bar button .badge{
+position:absolute;top:2px;right:calc(50% - 18px);
+background:var(--c1);color:#fff;font-size:9px;font-weight:700;
+min-width:16px;height:16px;border-radius:8px;
+display:flex;align-items:center;justify-content:center;padding:0 4px;
+}
+
+/* ===== Pages ===== */
+.page{display:none;padding:16px}
+.page.active{display:block;animation:fadeUp .4s ease}
+
+/* ===== Cards ===== /
+.card{
+background:var(--card);border-radius:var(--r);padding:18px;
+margin-bottom:14px;box-shadow:var(--sh);
+transition:.2s;position:relative;overflow:hidden;
+}
+.card:active{transform:scale(.98)}
+.card-glow{border:2px solid var(--c1l);box-shadow:var(--shh)}
+.card h3{font-size:18px;font-weight:700;display:flex;align-items:center;gap:6px;line-height:1.3}
+.card .desc{font-size:13px;color:var(--txtl);margin-top:4px;line-height:1.5}
+.card .meta{display:flex;gap:10px;margin-top:10px;font-size:12px;color:var(--txtl)}
+.card .meta span{display:flex;align-items:center;gap:3px;background:var(--bg);padding:3px 8px;border-radius:8px}
+/ Card Ribbon */
+.ribbon{
+position:absolute;top:14px;right:-30px;
+background:var(--c1);color:#fff;font-size:10px;font-weight:700;
+padding:3px 36px;transform:rotate(45deg);letter-spacing:.5px;
+}
+
+/* ===== Tags ===== */
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500;letter-spacing:.3px}
+.tag-spring{background:#E8F5E9;color:#2E7D32}.tag-summer{background:#E3F2FD;color:#1565C0}
+.tag-autumn{background:#FFF3E0;color:#E65100}.tag-winter{background:#FCE4EC;color:#C62828}
+.tag-benefit{background:rgba(74,156,107,.1);color:var(--c3)}
+.tag-people{background:rgba(91,141,239,.1);color:var(--c4)}
+
+/* ===== Season Banner ===== */
+.season-card{
+border-radius:var(--r);padding:20px;margin-bottom:16px;
+display:flex;align-items:center;gap:14px;position:relative;overflow:hidden;
+}
+.season-card .s-emoji{font-size:44px;animation:float 3s ease-in-out infinite}
+.season-card h3{font-size:16px;font-weight:700}
+.season-card p{font-size:12px;opacity:.7;margin-top:2px}
+
+/* ===== Blind Box ===== */
+.blind-box-area{
+background:linear-gradient(135deg,#FFF5F0,#FFE8DD);
+border-radius:var(--r);padding:24px;margin-bottom:16px;
+text-align:center;position:relative;overflow:hidden;
+border:2px dashed var(--c1l);
+}
+.blind-box-area h3{font-size:18px;margin-bottom:4px}
+.blind-box-area p{font-size:13px;color:var(--txtl);margin-bottom:16px}
+.box-container{
+width:120px;height:120px;margin:0 auto 16px;
+perspective:600px;cursor:pointer;position:relative;
+}
+.box-icon{
+font-size:80px;display:block;
+transition:.3s;position:relative;z-index:2;
+}
+.box-icon.shaking{animation:shake .4s ease infinite}
+.box-icon.opened{animation:bounceIn .6s ease both}
+.box-sparkles{
+position:absolute;inset:0;z-index:1;pointer-events:none;
+}
+.sparkle{
+position:absolute;border-radius:50%;
+animation:confetti 1.5s ease forwards;
+}
+.open-btn{
+background:linear-gradient(135deg,var(--c1),var(--c1l));
+color:#fff;border:none;padding:14px 40px;border-radius:30px;
+font-size:16px;font-weight:700;cursor:pointer;
+box-shadow:0 4px 20px rgba(232,101,74,.3);
+transition:.2s;letter-spacing:1px;
+}
+.open-btn:active{transform:scale(.95)}
+.open-btn.opening{animation:pulse .4s ease infinite}
+.result-card{
+animation:scaleIn .5s ease both;
+background:#fff;border-radius:var(--r);padding:20px;margin-top:16px;
+box-shadow:var(--shh);text-align:left;
+}
+
+/* ===== Today Hero ===== */
+.hero-card{
+background:linear-gradient(135deg,#FFF8F2,#FFE8DD);
+border:2px solid var(--c1l);position:relative;
+padding:20px;border-radius:var(--r);margin-bottom:14px;overflow:hidden;
+}
+.hero-card::after{
+content:'';position:absolute;right:-40px;bottom:-40px;
+width:140px;height:140px;background:rgba(232,101,74,.06);border-radius:50%;
+}
+.hero-emoji{font-size:56px;position:absolute;right:16px;bottom:16px;opacity:.15;z-index:1}
+.hero-content{position:relative;z-index:2}
+
+/* ===== Recipe Detail ===== */
+.detail-wrap{overflow:hidden;max-height:0;transition:max-height .4s ease;margin-top:0}
+.detail-wrap.open{max-height:2000px;margin-top:12px}
+.detail-inner{padding-top:12px;border-top:1px dashed var(--border)}
+.detail-inner h4{font-size:14px;font-weight:700;margin:12px 0 8px;display:flex;align-items:center;gap:6px}
+.detail-inner h4:first-child{margin-top:0}
+.ing-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px}
+.ing-item{
+font-size:13px;padding:6px 0;display:flex;justify-content:space-between;
+border-bottom:1px dotted var(--border);
+}
+.ing-item .amt{color:var(--c1);font-weight:600}
+.steps{list-style:none;counter-reset:s}
+.steps li{
+counter-increment:s;font-size:13px;padding:8px 0 8px 32px;
+position:relative;line-height:1.6;
+}
+.steps li::before{
+content:counter(s);position:absolute;left:0;top:8px;
+width:22px;height:22px;background:linear-gradient(135deg,var(--c1),var(--c1l));
+color:#fff;border-radius:50%;font-size:11px;font-weight:700;
+display:flex;align-items:center;justify-content:center;
+}
+.tips-box{
+background:linear-gradient(135deg,#FFF8E1,#FFFBF0);
+border-radius:var(--rs);padding:12px 14px;font-size:12px;
+color:#E65100;margin-top:10px;display:flex;gap:8px;line-height:1.5;
+border:1px solid rgba(255,160,0,.15);
+}
+.nutri-row{display:flex;gap:8px;margin-top:10px}
+.nutri-item{
+flex:1;text-align:center;background:var(--bg);border-radius:var(--rs);padding:8px 4px;
+}
+.nutri-item .val{font-size:18px;font-weight:800;color:var(--c1)}
+.nutri-item .lbl{font-size:10px;color:var(--txtl);margin-top:2px}
+.action-row{display:flex;gap:8px;margin-top:14px}
+
+/* ===== Buttons ===== */
+.btn{
+display:inline-flex;align-items:center;justify-content:center;gap:6px;
+padding:10px 20px;border-radius:25px;border:none;
+font-size:13px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap;
+}
+.btn:active{transform:scale(.95)}
+.btn-primary{background:linear-gradient(135deg,var(--c1),var(--c1l));color:#fff;box-shadow:0 3px 12px rgba(232,101,74,.25)}
+.btn-success{background:linear-gradient(135deg,var(--c3),var(--c3l));color:#fff;box-shadow:0 3px 12px rgba(74,156,107,.25)}
+.btn-outline{background:var(--card);border:1.5px solid var(--c1);color:var(--c1)}
+.btn-ghost{background:var(--bg);color:var(--txt)}
+.btn-sm{padding:7px 14px;font-size:12px}
+.btn-block{width:100%}
+.btn-round{width:44px;height:44px;padding:0;border-radius:50%}
+.fav-btn{font-size:24px;cursor:pointer;background:none;border:none;padding:4px;transition:.2s}
+.fav-btn:active{transform:scale(1.3)}
+
+/* ===== Toggle ===== */
+.toggle-row{
+display:flex;align-items:center;gap:6px;font-size:13px;
+color:var(--c1);cursor:pointer;font-weight:600;margin-top:10px;
+padding:6px 0;
+}
+.toggle-row .arrow{transition:.3s;display:inline-block}
+.toggle-row.open .arrow{transform:rotate(180deg)}
+
+/* ===== Filter Bar ===== */
+.filter-scroll{
+display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;
+-webkit-overflow-scrolling:touch;
+}
+.filter-scroll::-webkit-scrollbar{display:none}
+.f-btn{
+white-space:nowrap;padding:7px 16px;border-radius:20px;
+border:1.5px solid var(--border);background:var(--card);
+font-size:13px;color:var(--txt);cursor:pointer;transition:.2s;flex-shrink:0;
+font-weight:500;
+}
+.f-btn.active{background:var(--c1);color:#fff;border-color:var(--c1);box-shadow:0 2px 8px rgba(232,101,74,.25)}
+
+/* ===== Search ===== */
+.search-wrap{position:relative;margin-bottom:14px}
+.search-wrap input{
+width:100%;padding:12px 16px 12px 42px;border-radius:var(--r);
+border:1.5px solid var(--border);font-size:14px;
+background:var(--card);outline:none;transition:.2s;
+box-shadow:var(--sh);
+}
+.search-wrap input:focus{border-color:var(--c1);box-shadow:0 0 0 3px rgba(232,101,74,.1)}
+.search-wrap .si{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--txts)}
+
+/* ===== Week Plan ===== */
+.week-grid{display:grid;gap:10px}
+.day-row{
+display:flex;align-items:center;gap:12px;
+background:var(--card);border-radius:var(--rs);padding:14px 16px;
+box-shadow:var(--sh);transition:.2s;position:relative;overflow:hidden;
+}
+.day-row.today{border:2px solid var(--c1);background:linear-gradient(135deg,#FFF8F2,#FFF)}
+.day-row.today::before{
+content:'今天';position:absolute;top:0;left:0;
+background:var(--c1);color:#fff;font-size:9px;font-weight:700;
+padding:2px 10px;border-radius:0 0 8px 0;
+}
+.day-label{
+min-width:44px;text-align:center;
+}
+.day-label .dn{font-size:14px;font-weight:700;color:var(--c1)}
+.day-label .dd{font-size:10px;color:var(--txtl)}
+.day-info{flex:1;min-width:0}
+.day-info h4{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-info p{font-size:11px;color:var(--txtl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-actions{display:flex;gap:4px;flex-shrink:0}
+.day-actions button{
+width:32px;height:32px;border-radius:50%;border:none;
+background:var(--bg);font-size:14px;cursor:pointer;
+display:flex;align-items:center;justify-content:center;transition:.2s;
+}
+.day-actions button:active{transform:scale(.9)}
+
+/* ===== Shopping List ===== */
+.shop-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.shop-header h3{font-size:18px;font-weight:700}
+.shop-progress{
+height:6px;background:var(--bg);border-radius:3px;margin-bottom:16px;overflow:hidden;
+}
+.shop-progress .bar{height:100%;background:linear-gradient(90deg,var(--c3),var(--c3l));border-radius:3px;transition:.4s}
+.shop-group{margin-bottom:16px}
+.shop-group h4{font-size:13px;font-weight:700;color:var(--txtl);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.shop-item{
+display:flex;align-items:center;gap:12px;padding:10px 14px;
+background:var(--card);border-radius:var(--rs);margin-bottom:6px;
+box-shadow:0 1px 4px rgba(0,0,0,.03);transition:.3s;
+}
+.shop-item.done{opacity:.5}
+.shop-item.done .s-name{text-decoration:line-through}
+.s-check{
+width:22px;height:22px;border-radius:50%;border:2px solid var(--border);
+cursor:pointer;display:flex;align-items:center;justify-content:center;
+transition:.2s;flex-shrink:0;font-size:12px;
+}
+.s-check.checked{background:var(--c3);border-color:var(--c3);color:#fff}
+.s-name{flex:1;font-size:14px}
+.s-qty{font-size:13px;color:var(--c1);font-weight:600}
+
+/* ===== Share ===== */
+.share-overlay{
+position:fixed;inset:0;background:rgba(0,0,0,.6);
+z-index:200;display:none;align-items:flex-end;justify-content:center;
+backdrop-filter:blur(4px);
+}
+.share-overlay.show{display:flex}
+.share-panel{
+background:var(--card);border-radius:var(--r) var(--r) 0 0;
+width:100%;max-width:500px;padding:20px 20px calc(20px + env(safe-area-inset-bottom));
+animation:slideUp .3s ease;max-height:90vh;overflow-y:auto;
+}
+.share-panel h3{text-align:center;font-size:16px;margin-bottom:16px}
+.share-preview{
+background:#fff;border-radius:var(--rs);overflow:hidden;
+box-shadow:0 2px 16px rgba(0,0,0,.1);margin-bottom:16px;
+}
+.share-preview canvas{width:100%;display:block}
+.share-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.share-btn-item{
+display:flex;flex-direction:column;align-items:center;gap:6px;
+cursor:pointer;font-size:11px;color:var(--txtl);
+}
+.share-btn-item .sb-icon{
+width:50px;height:50px;border-radius:50%;
+display:flex;align-items:center;justify-content:center;font-size:24px;
+transition:.2s;
+}
+.share-btn-item:active .sb-icon{transform:scale(.9)}
+
+/* ===== Toast ===== */
+.toast{
+position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);
+background:rgba(0,0,0,.78);backdrop-filter:blur(10px);
+color:#fff;padding:14px 28px;border-radius:14px;
+font-size:14px;z-index:999;opacity:0;pointer-events:none;
+transition:.25s;font-weight:500;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* ===== Modal ===== */
+.modal-overlay{
+position:fixed;inset:0;background:rgba(0,0,0,.5);
+z-index:200;display:none;align-items:center;justify-content:center;
+backdrop-filter:blur(3px);padding:20px;
+}
+.modal-overlay.show{display:flex}
+.modal-box{
+background:var(--card);border-radius:var(--r);padding:24px;
+width:100%;max-width:400px;animation:scaleIn .3s ease;
+box-shadow:0 20px 60px rgba(0,0,0,.15);text-align:center;
+}
+
+/* ===== Section Title ===== */
+.sec-title{
+font-size:18px;font-weight:700;margin:20px 0 12px;
+display:flex;align-items:center;gap:8px;
+}
+.sec-title:first-child{margin-top:4px}
+
+/* ===== Quick Stats ===== */
+.quick-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.qs-item{
+background:var(--card);border-radius:var(--rs);padding:14px 8px;
+text-align:center;box-shadow:var(--sh);
+}
+.qs-item .qs-icon{font-size:28px;margin-bottom:4px}
+.qs-item .qs-val{font-size:20px;font-weight:800;color:var(--c1)}
+.qs-item .qs-lbl{font-size:10px;color:var(--txtl)}
+
+/* ===== Loading Shimmer ===== /
+.shimmer{
+background:linear-gradient(90deg,#f0e6dd 25%,#faf4ee 50%,#f0e6dd 75%);
+background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:var(--rs);
+}
+/ ===== Confetti ===== /
+.confetti-container{position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden}
+.conf-piece{
+position:absolute;top:-10px;width:10px;height:10px;
+animation:confetti 2.5s ease-in forwards;
+}
+/ ===== Empty ===== */
+.empty-state{text-align:center;padding:48px 24px;color:var(--txtl)}
+.empty-state .e-icon{font-size:56px;margin-bottom:12px}
+.empty-state p{font-size:14px;line-height:1.6}
+
+/* ===== Settings row ===== */
+.setting-row{
+display:flex;align-items:center;justify-content:space-between;
+padding:14px 0;border-bottom:1px solid var(--border);
+}
+.setting-row:last-child{border:none}
+.setting-label{font-size:14px;display:flex;align-items:center;gap:8px}
+.switch{
+width:48px;height:28px;background:#ddd;border-radius:14px;
+position:relative;cursor:pointer;transition:.3s;
+}
+.switch.on{background:var(--c3)}
+.switch::after{
+content:'';position:absolute;top:3px;left:3px;
+width:22px;height:22px;background:#fff;border-radius:50%;
+transition:.3s;box-shadow:0 1px 4px rgba(0,0,0,.15);
+}
+.switch.on::after{left:23px}
+</style>
+
+</head> <body><!-- Header --><div class="header"> <div class="header-bg">🍲</div> <div class="header-inner"> <h1>🍲 每日好汤</h1> <p id="headerSub">家庭煲汤营养助手</p> <div class="header-actions"> <div class="header-pill" onclick="showFamilySettings()">👨‍👩‍👧‍👦 家庭设置</div> <div class="header-pill" onclick="switchTab('plan')">📅 本周计划</div> </div> </div> </div><!-- Pages --><div id="page-home" class="page active"></div> <div id="page-recipes" class="page"></div> <div id="page-plan" class="page"></div> <div id="page-cart" class="page"></div><!-- Tab Bar --><div class="tab-bar"> <button class="active" data-tab="home"><span class="t-icon">🏠</span>首页</button> <button data-tab="recipes"><span class="t-icon">📖</span>汤谱</button> <button data-tab="plan"><span class="t-icon">📅</span>周计划</button> <button data-tab="cart"><span class="t-icon">🛒</span>采购<span class="badge" id="cartBadge" style="display:none">0</span></button> </div><!-- Toast --><div class="toast" id="toast"></div><!-- Share Overlay --><div class="share-overlay" id="shareOverlay" onclick="if(event.target===this)closeShare()"> <div class="share-panel" id="sharePanel"></div> </div><!-- Modal --><div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()"> <div class="modal-box" id="modalBox"></div> </div><!-- Confetti --><div class="confetti-container" id="confettiBox"></div><!-- Canvas for share image (hidden) -->
+<canvas id="shareCanvas" width="750" height="1000" style="display:none"></canvas>
+
+<script> // ==================================================================== // DATA // ==================================================================== const R=[ {id:1,name:'山药薏米排骨汤',emoji:'🥣',season:['春'],tags:['健脾','祛湿'],suitable:['全家','老人'],benefit:'健脾祛湿，增强脾胃功能',time:90,diff:'简单',ing:[{n:'排骨',a:'400g',c:'肉类'},{n:'鲜山药',a:'200g',c:'蔬菜'},{n:'薏米',a:'50g',c:'干货'},{n:'红枣',a:'5颗',c:'干货'},{n:'生姜',a:'3片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['薏米提前浸泡2小时，排骨冷水焯水去血沫','山药去皮切滚刀块（戴手套），红枣去核','排骨、薏米、姜片放入砂锅加足量清水大火烧开','转小火煲1小时，放入山药再煲30分钟','加盐调味即可'],tips:'山药去皮戴手套防痒，薏米一定提前泡',cal:320,pro:22,fat:12,img:'🥣'}, {id:2,name:'胡萝卜玉米排骨汤',emoji:'🌽',season:['春','秋'],tags:['开胃','明目','补钙'],suitable:['全家','儿童'],benefit:'胡萝卜素丰富，促进儿童生长',time:80,diff:'简单',ing:[{n:'排骨',a:'400g',c:'肉类'},{n:'甜玉米',a:'2根',c:'蔬菜'},{n:'胡萝卜',a:'2根',c:'蔬菜'},{n:'生姜',a:'3片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['排骨冷水下锅焯水洗净','玉米切段，胡萝卜滚刀切块','所有材料放入锅中加清水没过食材','大火烧开转小火煲1.5小时','加盐调味撒少许葱花'],tips:'甜玉米比糯玉米更适合煲汤',cal:290,pro:20,fat:10,img:'🌽'}, {id:3,name:'菠菜猪肝汤',emoji:'🥬',season:['春'],tags:['补血','养肝','明目'],suitable:['全家','女性'],benefit:'补铁补血养肝，春季养肝时令佳品',time:25,diff:'简单',ing:[{n:'猪肝',a:'200g',c:'肉类'},{n:'菠菜',a:'1把',c:'蔬菜'},{n:'枸杞',a:'10粒',c:'干货'},{n:'生姜',a:'3片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['猪肝切片泡水30分钟去血水','菠菜洗净切段','水烧开放姜片和猪肝煮至变色','放入菠菜枸杞煮2分钟','加盐调味'],tips:'猪肝不要煮太久会变老',cal:180,pro:24,fat:6,img:'🥬'}, {id:4,name:'淮山枸杞鸡汤',emoji:'🐔',season:['春'],tags:['养肝','益气','免疫力'],suitable:['全家','老人','体虚'],benefit:'养肝益气，提高免疫力',time:100,diff:'简单',ing:[{n:'鸡半只',a:'500g',c:'肉类'},{n:'干淮山',a:'30g',c:'干货'},{n:'枸杞',a:'15g',c:'干货'},{n:'红枣',a:'6颗',c:'干货'},{n:'生姜',a:'4片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['鸡肉剁块焯水洗净','干淮山泡30分钟，红枣去核','鸡块淮山红枣姜片入锅加水','大火烧开转小火煲1.5小时','放枸杞煮5分钟加盐'],tips:'枸杞最后放，煮太久会发苦',cal:380,pro:30,fat:18,img:'🐔'}, {id:5,name:'赤小豆鲫鱼汤',emoji:'🐟',season:['春'],tags:['祛湿','消肿','利水'],suitable:['全家','孕妇'],benefit:'祛湿消肿利水，春天湿气重必备',time:70,diff:'中等',ing:[{n:'鲫鱼',a:'1条',c:'肉类'},{n:'赤小豆',a:'50g',c:'干货'},{n:'陈皮',a:'1小块',c:'干货'},{n:'生姜',a:'4片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['赤小豆泡3小时，陈皮泡软','鲫鱼擦干煎至两面金黄','鱼入锅加赤小豆陈皮姜和开水','小火煲1小时加盐'],tips:'鲫鱼要煎过汤才奶白；加开水不加冷水',cal:260,pro:28,fat:8,img:'🐟'}, {id:6,name:'番茄土豆牛腩汤',emoji:'🍅',season:['春','夏','秋','冬'],tags:['开胃','消食','补铁'],suitable:['全家','儿童'],benefit:'酸甜开胃，富含铁和维C',time:100,diff:'简单',ing:[{n:'牛腩',a:'500g',c:'肉类'},{n:'番茄',a:'3个',c:'蔬菜'},{n:'土豆',a:'2个',c:'蔬菜'},{n:'洋葱',a:'半个',c:'蔬菜'},{n:'番茄酱',a:'2勺',c:'调料'},{n:'生姜',a:'3片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['牛腩焯水洗净，番茄去皮切块','土豆切块，洋葱切丝','油爆洋葱姜片，番茄炒出汁','加牛腩番茄酱和水炖1.5小时','放土豆再炖30分钟加盐'],tips:'番茄一定炒出红油；土豆后放免煮化',cal:350,pro:32,fat:14,img:'🍅'}, {id:7,name:'冬瓜薏米排骨汤',emoji:'🍈',season:['夏'],tags:['消暑','祛湿','利水'],suitable:['全家'],benefit:'清热消暑祛湿利水，夏天必备',time:80,diff:'简单',ing:[{n:'排骨',a:'400g',c:'肉类'},{n:'冬瓜',a:'500g',c:'蔬菜'},{n:'薏米',a:'40g',c:'干货'},{n:'生姜',a:'3片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['薏米泡1小时，排骨焯水','冬瓜带皮切大块','排骨薏米姜加水煲1小时','放冬瓜煲20分钟至透明','加盐调味'],tips:'冬瓜连皮煲祛湿更好',cal:250,pro:18,fat:10,img:'🍈'}, {id:8,name:'绿豆百合汤',emoji:'🫘',season:['夏'],tags:['清热','解暑','安神'],suitable:['全家','儿童'],benefit:'清热解暑润肺安神，消暑甜汤首选',time:50,diff:'简单',ing:[{n:'绿豆',a:'150g',c:'干货'},{n:'干百合',a:'30g',c:'干货'},{n:'冰糖',a:'适量',c:'调料'},{n:'陈皮',a:'1小块',c:'干货'}],steps:['绿豆泡2小时，百合陈皮泡软','绿豆陈皮加水大火烧开','中火煮30分钟至开花','放百合冰糖再煮10分钟'],tips:'不加碱可保持翠绿色',cal:200,pro:10,fat:1,img:'🫘'}, {id:9,name:'丝瓜蛋花汤',emoji:'🥒',season:['夏'],tags:['清热','凉血','快手'],suitable:['全家'],benefit:'清热凉血，10分钟快手汤',time:10,diff:'简单',ing:[{n:'丝瓜',a:'1根',c:'蔬菜'},{n:'鸡蛋',a:'2个',c:'蛋类'},{n:'枸杞',a:'少许',c:'干货'},{n:'盐',a:'适量',c:'调料'},{n:'香油',a:'几滴',c:'调料'}],steps:['丝瓜去皮切块，鸡蛋打散','水烧开放丝瓜煮3分钟','淋入蛋液等蛋花凝固','放枸杞加盐香油'],tips:'蛋液沿锅边慢淋蛋花才漂亮',cal:120,pro:10,fat:6,img:'🥒'}, {id:10,name:'苦瓜黄豆排骨汤',emoji:'🥒',season:['夏'],tags:['清热','降火','降糖'],suitable:['全家','三高人群'],benefit:'清热降火辅助降血糖',time:90,diff:'简单',ing:[{n:'排骨',a:'400g',c:'肉类'},{n:'苦瓜',a:'1根',c:'蔬菜'},{n:'黄豆',a:'50g',c:'干货'},{n:'生姜',a:'3片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['黄豆泡4小时，排骨焯水','苦瓜去瓤切厚片','排骨黄豆姜加水煲1小时','放苦瓜再煲20分钟加盐'],tips:'苦瓜瓤刮干净可减苦味',cal:300,pro:24,fat:12,img:'🥒'}, {id:11,name:'莲子百合银耳汤',emoji:'🤍',season:['夏','秋'],tags:['润肺','养颜','安神'],suitable:['女性','全家'],benefit:'润肺养颜安神，美容养颜必备',time:60,diff:'简单',ing:[{n:'银耳',a:'半朵',c:'干货'},{n:'莲子',a:'30g',c:'干货'},{n:'百合',a:'20g',c:'干货'},{n:'红枣',a:'5颗',c:'干货'},{n:'枸杞',a:'10粒',c:'干货'},{n:'冰糖',a:'适量',c:'调料'}],steps:['银耳泡发4小时撕小朵','莲子去芯百合泡软','银耳加水小火炖40分钟出胶','放莲子百合红枣再炖20分钟','加冰糖枸杞煮5分钟'],tips:'银耳要炖够时间才出胶',cal:160,pro:6,fat:1,img:'🤍'}, {id:12,name:'海带冬瓜汤',emoji:'🌊',season:['夏'],tags:['消暑','利水','降压'],suitable:['全家','三高人群'],benefit:'消暑利水富含碘，清淡解腻',time:40,diff:'简单',ing:[{n:'海带',a:'200g',c:'蔬菜'},{n:'冬瓜',a:'300g',c:'蔬菜'},{n:'虾皮',a:'15g',c:'干货'},{n:'生姜',a:'2片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['海带泡发切丝，冬瓜去皮切块','水烧开放姜片虾皮','放海带煮10分钟','加冬瓜煮至透明','加盐香油'],tips:'虾皮代替味精更健康',cal:80,pro:6,fat:2,img:'🌊'}, {id:13,name:'雪梨银耳汤',emoji:'🍐',season:['秋'],tags:['润肺','止咳','养颜'],suitable:['全家','儿童'],benefit:'润肺止咳生津润燥，秋天首选甜汤',time:50,diff:'简单',ing:[{n:'雪梨',a:'2个',c:'水果'},{n:'银耳',a:'半朵',c:'干货'},{n:'冰糖',a:'30g',c:'调料'},{n:'枸杞',a:'10粒',c:'干货'},{n:'红枣',a:'4颗',c:'干货'}],steps:['银耳泡发撕小朵','雪梨去皮去核切块','银耳加水小火炖30分钟','放雪梨红枣再炖20分钟','加冰糖枸杞煮5分钟'],tips:'可加川贝增强止咳效果',cal:150,pro:4,fat:0,img:'🍐'}, {id:14,name:'沙参玉竹老鸭汤',emoji:'🦆',season:['秋'],tags:['滋阴','润燥','养胃'],suitable:['全家','阴虚体质'],benefit:'滋阴润燥养胃，广东经典秋汤',time:120,diff:'中等',ing:[{n:'老鸭半只',a:'约500g',c:'肉类'},{n:'沙参',a:'30g',c:'药材'},{n:'玉竹',a:'20g',c:'药材'},{n:'红枣',a:'5颗',c:'干货'},{n:'生姜',a:'4片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['老鸭斩块焯水洗净','沙参玉竹洗净红枣去核','材料入瓦煲加足量水','大火烧开转小火煲2小时','加盐调味'],tips:'用老鸭不用嫩鸭，老鸭性凉',cal:340,pro:28,fat:16,img:'🦆'}, {id:15,name:'莲藕排骨汤',emoji:'🥢',season:['秋','冬'],tags:['润燥','养胃','补血'],suitable:['全家','孕妇'],benefit:'润燥养胃补血养颜，湖北经典名汤',time:100,diff:'简单',ing:[{n:'排骨',a:'500g',c:'肉类'},{n:'莲藕',a:'2节',c:'蔬菜'},{n:'生姜',a:'4片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['排骨焯水洗净','莲藕去皮切块泡水防氧化','排骨莲藕姜放砂锅加满水','大火烧开转小火煲2小时','加盐撒葱花'],tips:'七孔藕适合煲汤更粉糯',cal:330,pro:24,fat:14,img:'🥢'}, {id:16,name:'百合南瓜汤',emoji:'🎃',season:['秋'],tags:['润肺','养胃','助眠'],suitable:['全家','老人','儿童'],benefit:'润肺养胃安神助眠，香甜软糯',time:35,diff:'简单',ing:[{n:'南瓜',a:'500g',c:'蔬菜'},{n:'干百合',a:'30g',c:'干货'},{n:'红枣',a:'5颗',c:'干货'},{n:'冰糖',a:'适量',c:'调料'}],steps:['南瓜去皮切块百合泡软','南瓜加水煮至软烂','用勺子压碎或保留块状','放百合红枣煮10分钟','加冰糖调味'],tips:'贝贝南瓜最甜最粉',cal:180,pro:5,fat:1,img:'🎃'}, {id:17,name:'花生红枣猪蹄汤',emoji:'🦶',season:['秋','冬'],tags:['补血','养颜','下奶'],suitable:['女性','产妇'],benefit:'补血养颜催乳下奶',time:120,diff:'中等',ing:[{n:'猪蹄',a:'1只',c:'肉类'},{n:'花生',a:'80g',c:'干货'},{n:'红枣',a:'8颗',c:'干货'},{n:'生姜',a:'4片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['猪蹄剁块焯水刮洗干净','花生泡1小时红枣去核','材料加水大火烧开','小火煲2小时至软烂','加盐撇浮油'],tips:'猪蹄焯水后用刀刮净残毛',cal:450,pro:35,fat:25,img:'🦶'}, {id:18,name:'虫草花炖鸡汤',emoji:'🍄',season:['秋','冬'],tags:['润肺','补气','免疫力'],suitable:['全家','体虚'],benefit:'润肺补气增强免疫力',time:90,diff:'简单',ing:[{n:'鸡半只',a:'500g',c:'肉类'},{n:'虫草花',a:'30g',c:'干货'},{n:'红枣',a:'5颗',c:'干货'},{n:'枸杞',a:'10g',c:'干货'},{n:'生姜',a:'3片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['鸡肉焯水洗净','虫草花冲洗红枣去核','材料放炖盅加水','隔水炖1.5小时','放枸杞加盐'],tips:'虫草花冲洗即可不要泡太久',cal:360,pro:32,fat:16,img:'🍄'}, {id:19,name:'当归生姜羊肉汤',emoji:'🐑',season:['冬'],tags:['温补','驱寒','补血'],suitable:['全家','女性','怕冷'],benefit:'温中补虚祛寒，医圣张仲景名方',time:120,diff:'中等',ing:[{n:'羊肉',a:'500g',c:'肉类'},{n:'当归',a:'15g',c:'药材'},{n:'生姜',a:'50g',c:'调料'},{n:'红枣',a:'6颗',c:'干货'},{n:'料酒',a:'2勺',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['羊肉切块加料酒焯水洗净','当归洗净姜切厚片拍扁','材料入砂锅加足量水','大火烧开转小火煲2小时','加盐调味'],tips:'当归不要放太多否则药味重',cal:420,pro:35,fat:22,img:'🐑'}, {id:20,name:'党参黄芪炖鸡汤',emoji:'🐓',season:['冬'],tags:['补气','养血','免疫力'],suitable:['全家','老人','体虚'],benefit:'大补元气增强体质，冬季进补第一汤',time:100,diff:'简单',ing:[{n:'老母鸡半只',a:'500g',c:'肉类'},{n:'党参',a:'20g',c:'药材'},{n:'黄芪',a:'15g',c:'药材'},{n:'红枣',a:'6颗',c:'干货'},{n:'枸杞',a:'10g',c:'干货'},{n:'生姜',a:'4片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['鸡肉焯水洗净','党参黄芪洗净红枣去核','材料入砂锅（枸杞除外）加水','大火转小火煲2小时','放枸杞煮5分钟加盐'],tips:'黄芪不要超20g避免上火',cal:400,pro:33,fat:20,img:'🐓'}, {id:21,name:'白萝卜牛腩汤',emoji:'🥩',season:['冬'],tags:['温胃','消食','驱寒'],suitable:['全家'],benefit:'温胃散寒消食，冬吃萝卜经典搭配',time:100,diff:'简单',ing:[{n:'牛腩',a:'500g',c:'肉类'},{n:'白萝卜',a:'1根',c:'蔬菜'},{n:'生姜',a:'4片',c:'调料'},{n:'八角',a:'1个',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['牛腩切块焯水洗净','白萝卜去皮切块','牛腩姜八角加水炖1.5小时','放萝卜再炖30分钟','加盐撒葱花'],tips:'萝卜后放不会煮化',cal:380,pro:34,fat:18,img:'🥩'}, {id:22,name:'猪肚鸡汤',emoji:'🍗',season:['冬'],tags:['暖胃','驱寒','健脾'],suitable:['全家','胃寒'],benefit:'暖胃驱寒健脾，广东冬季名汤',time:120,diff:'中等',ing:[{n:'猪肚',a:'1个',c:'肉类'},{n:'鸡半只',a:'500g',c:'肉类'},{n:'白胡椒粒',a:'15g',c:'调料'},{n:'生姜',a:'5片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['猪肚面粉盐反复搓洗焯水切条','鸡肉焯水洗净','白胡椒粒拍碎','材料加水大火烧开小火煲2小时','加盐调味'],tips:'猪肚清洗是关键，反复搓洗去异味',cal:400,pro:38,fat:18,img:'🍗'}, {id:23,name:'红枣桂圆鸡汤',emoji:'🐔',season:['冬'],tags:['补血','养颜','安神'],suitable:['女性','产妇'],benefit:'补血养颜安神，经期后调养好汤',time:90,diff:'简单',ing:[{n:'鸡半只',a:'500g',c:'肉类'},{n:'红枣',a:'10颗',c:'干货'},{n:'桂圆干',a:'20g',c:'干货'},{n:'枸杞',a:'10g',c:'干货'},{n:'生姜',a:'3片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['鸡肉焯水洗净','红枣去核桂圆去壳','鸡块红枣桂圆姜加水烧开','小火煲1.5小时','放枸杞加盐'],tips:'红枣桂圆不要太多容易上火',cal:370,pro:30,fat:16,img:'🐔'}, {id:24,name:'山药羊肉汤',emoji:'🐏',season:['冬'],tags:['补肾','健脾','温阳'],suitable:['全家','老人','男性'],benefit:'补肾温阳健脾益胃',time:100,diff:'简单',ing:[{n:'羊肉',a:'400g',c:'肉类'},{n:'铁棍山药',a:'300g',c:'蔬菜'},{n:'枸杞',a:'10g',c:'干货'},{n:'生姜',a:'4片',c:'调料'},{n:'料酒',a:'2勺',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['羊肉焯水去膻','山药去皮切块戴手套','羊肉姜加水煲1.5小时','放山药再煲30分钟','加枸杞盐白胡椒粉'],tips:'铁棍山药更粉糯；山药别煮太久',cal:390,pro:30,fat:20,img:'🐏'}, {id:25,name:'番茄鸡蛋汤',emoji:'🍳',season:['春','夏','秋','冬'],tags:['快手','营养','开胃'],suitable:['全家','儿童'],benefit:'5分钟搞定，维C丰富老少皆宜',time:8,diff:'简单',ing:[{n:'番茄',a:'2个',c:'蔬菜'},{n:'鸡蛋',a:'2个',c:'蛋类'},{n:'葱花',a:'适量',c:'调料'},{n:'盐',a:'适量',c:'调料'},{n:'香油',a:'少许',c:'调料'}],steps:['番茄切小块鸡蛋打散','少油炒番茄至出汁','加清水烧开','淋入蛋液成蛋花','加盐香油葱花'],tips:'番茄先炒后加水汤更浓',cal:130,pro:10,fat:7,img:'🍳'}, {id:26,name:'紫菜蛋花汤',emoji:'🌿',season:['春','夏','秋','冬'],tags:['快手','补碘','简单'],suitable:['全家'],benefit:'3分钟出锅，富含碘和蛋白质',time:5,diff:'简单',ing:[{n:'紫菜',a:'10g',c:'干货'},{n:'鸡蛋',a:'2个',c:'蛋类'},{n:'虾皮',a:'5g',c:'干货'},{n:'葱花',a:'少许',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['紫菜撕碎鸡蛋打散','水烧开放紫菜虾皮','淋入蛋液','加盐香油葱花'],tips:'紫菜不用提前泡直接撕碎放',cal:90,pro:8,fat:5,img:'🌿'}, {id:27,name:'玉米排骨汤',emoji:'🌽',season:['春','夏','秋','冬'],tags:['经典','补钙','家常'],suitable:['全家','儿童'],benefit:'最经典家常汤清甜可口补钙好',time:80,diff:'简单',ing:[{n:'排骨',a:'400g',c:'肉类'},{n:'甜玉米',a:'2根',c:'蔬菜'},{n:'胡萝卜',a:'1根',c:'蔬菜'},{n:'生姜',a:'3片',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['排骨焯水洗净','玉米切段胡萝卜切块','排骨姜加水煲1小时','放玉米胡萝卜再煲30分钟','加盐'],tips:'用甜玉米煲汤更清甜',cal:300,pro:22,fat:12,img:'🌽'}, {id:28,name:'鲫鱼豆腐汤',emoji:'🐟',season:['春','夏','秋','冬'],tags:['高蛋白','低脂','补钙'],suitable:['全家','产妇','儿童'],benefit:'高蛋白低脂肪奶白鲜美',time:40,diff:'中等',ing:[{n:'鲫鱼',a:'1条',c:'肉类'},{n:'嫩豆腐',a:'1块',c:'蔬菜'},{n:'生姜',a:'4片',c:'调料'},{n:'葱',a:'2根',c:'调料'},{n:'盐',a:'适量',c:'调料'}],steps:['鲫鱼擦干水分','热锅姜片煎鱼至金黄','倒入足量开水大火煮至奶白','放豆腐块中火煮10分钟','加盐撒葱花'],tips:'一定加开水汤才奶白',cal:220,pro:26,fat:10,img:'🐟'} ]; const SEASON_MAP={1:'冬',2:'春',3:'春',4:'春',5:'夏',6:'夏',7:'夏',8:'秋',9:'秋',10:'秋',11:'冬',12:'冬'}; const SI={ '春':{emoji:'🌸',name:'春季',tip:'养肝祛湿',color:'#2E7D32',bg:'linear-gradient(135deg,#E8F5E9,#C8E6C9)',cls:'spring'}, '夏':{emoji:'☀️',name:'夏季',tip:'清热消暑',color:'#1565C0',bg:'linear-gradient(135deg,#E3F2FD,#BBDEFB)',cls:'summer'}, '秋':{emoji:'🍂',name:'秋季',tip:'润肺滋阴',color:'#E65100',bg:'linear-gradient(135deg,#FFF3E0,#FFE0B2)',cls:'autumn'}, '冬':{emoji:'❄️',name:'冬季',tip:'温补驱寒',color:'#C62828',bg:'linear-gradient(135deg,#FCE4EC,#F8BBD0)',cls:'winter'} }; const DAYS=['周一','周二','周三','周四','周五','周六','周日']; const CMAP={'肉类':'🥩','蔬菜':'🥬','干货':'🫘','药材':'💊','调料':'🧂','蛋类':'🥚','水果':'🍎'}; // ==================================================================== // Utils // ==================================================================== const $=s=>document.querySelector(s); const $$=s=>document.querySelectorAll(s); const curSeason=()=>SEASON_MAP[new Date().getMonth()+1]; const gs=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}}; const ss=(k,v)=>localStorage.setItem(k,JSON.stringify(v)); const shuffle=a=>{let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}; const dateStr=d=>`${d.getMonth()+1}月${d.getDate()}日`; const todayKey=()=>new Date().toDateString(); function toast(msg,dur=2000){ const t=$('#toast');t.textContent=msg;t.classList.add('show'); clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),dur); } function confetti(){ const box=$('#confettiBox');box.innerHTML=''; const colors=['#E8654A','#F5A623','#4A9C6B','#5B8DEF','#FF6B9D','#FFD07A']; for(let i=0;i<40;i++){ const p=document.createElement('div');p.className='conf-piece'; p.style.cssText=`left:${Math.random()*100}%;background:${colors[i%colors.length]}; width:${6+Math.random()*8}px;height:${6+Math.random()*8}px; border-radius:${Math.random()>.5?'50%':'2px'}; animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.5}s`; box.appendChild(p); } setTimeout(()=>box.innerHTML='',4000); } function getFavs(){return gs('favs',[])} function toggleFav(id){let f=getFavs();f.includes(id)?f=f.filter(x=>x!==id):f.push(id);ss('favs',f);return f.includes(id)} // ==================================================================== // Tab Logic // ==================================================================== $$('.tab-bar button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab))); function switchTab(name){ $$('.page').forEach(p=>p.classList.remove('active')); $('#page-'+name).classList.add('active'); $$('.tab-bar button').forEach(b=>{ b.classList.toggle('active',b.dataset.tab===name); }); const renderers={home:renderHome,recipes:renderRecipes,plan:renderPlan,cart:renderCart}; renderers[name]?.(); window.scrollTo({top:0}); } // ==================================================================== // Cart Badge // ==================================================================== function updateCartBadge(){ const cart=gs('cart',{});const n=Object.keys(cart).filter(k=>!cart[k].done).length; const b=$('#cartBadge'); if(n>0){b.textContent=n;b.style.display='flex'} else b.style.display='none'; } // ==================================================================== // RENDER: Home Page // ==================================================================== function renderHome(){ const s=curSeason(),si=SI[s]; const pool=R.filter(r=>r.season.includes(s)); const todayRec=pool[new Date().getDate()%pool.length]; const recs=shuffle(pool.filter(r=>r.id!==todayRec.id)).slice(0,3); $('#headerSub').textContent=`${si.emoji} ${si.name} · ${si.tip} · ${dateStr(new Date())}`; let h=''; // Season card h+=`<div class="season-card" style="background:${si.bg};color:${si.color}"> <div class="s-emoji">${si.emoji}</div> <div><h3>现在是${si.name}，宜${si.tip}</h3><p>为您推荐最适合当季的营养汤品</p></div> </div>`; // Quick stats const favCount=getFavs().length; const planCount=gs('weekPlan',[]).length; const cartCount=Object.keys(gs('cart',{})).length; h+=`<div class="quick-stats"> <div class="qs-item"><div class="qs-icon">📖</div><div class="qs-val">${R.length}</div><div class="qs-lbl">道汤谱</div></div> <div class="qs-item"><div class="qs-icon">❤️</div><div class="qs-val">${favCount}</div><div class="qs-lbl">收藏</div></div> <div class="qs-item"><div class="qs-icon">🛒</div><div class="qs-val">${cartCount}</div><div class="qs-lbl">待采购</div></div> </div>`; // 🎁 Blind Box Section h+=`<div class="blind-box-area" id="blindBoxArea"> <h3>🎁 今日开汤盲盒</h3> <p>不知道今天喝什么？来试试手气吧！</p> <div class="box-container" onclick="openBlindBox()"> <span class="box-icon" id="boxIcon">🎁</span> <div class="box-sparkles" id="boxSparkles"></div> </div> <button class="open-btn" id="openBtn" onclick="openBlindBox()">✨ 开启今日盲盒</button> <div id="blindResult"></div> </div>`; // Today's pick h+=`<div class="sec-title">🌟 今日推荐</div>`; h+=renderCard(todayRec,true); // Season recs h+=`<div class="sec-title">🍜 ${si.name}好汤</div>`; recs.forEach(r=>h+=renderCard(r)); // Favs const favs=getFavs(); if(favs.length>0){ h+=`<div class="sec-title">❤️ 我的收藏</div>`; R.filter(r=>favs.includes(r.id)).slice(0,4).forEach(r=>h+=renderCard(r)); } $('#page-home').innerHTML=h; updateCartBadge(); } // ==================================================================== // Blind Box // ==================================================================== let boxOpened=false; function openBlindBox(){ if(boxOpened)return rerollBlindBox(); boxOpened=true; const icon=$('#boxIcon'),btn=$('#openBtn'); icon.className='box-icon shaking'; btn.className='open-btn opening';btn.textContent='⏳ 开启中...'; setTimeout(()=>{ const s=curSeason(); const pool=R.filter(r=>r.season.includes(s)||r.season.length>=3); const pick=pool[Math.floor(Math.random()*pool.length)]; icon.textContent=pick.emoji; icon.className='box-icon opened'; btn.className='open-btn';btn.textContent='🔄 再来一次'; confetti(); // Sparkles const sp=$('#boxSparkles');sp.innerHTML=''; const colors=['#FFD700','#FF6B6B','#4ECDC4','#45B7D1','#96CEB4']; for(let i=0;i<12;i++){ const d=document.createElement('div');d.className='sparkle'; const angle=(i/12)*Math.PI*2; const dist=50+Math.random()*30; d.style.cssText=`left:${50+Math.cos(angle)*dist}%;top:${50+Math.sin(angle)*dist}%; width:${4+Math.random()*6}px;height:${4+Math.random()*6}px; background:${colors[i%5]};animation-delay:${i*0.05}s`; sp.appendChild(d); } $('#blindResult').innerHTML=renderCard(pick,true); $('#blindResult').querySelector('.card').style.animation='scaleIn .5s ease both'; toast(`🎉 恭喜开出：${pick.name}！`); },1200); } function rerollBlindBox(){ boxOpened=false; const icon=$('#boxIcon'); icon.textContent='🎁';icon.className='box-icon'; $('#blindResult').innerHTML=''; openBlindBox(); } // ==================================================================== // Card Renderer // ==================================================================== function renderCard(r,hero=false){ const fav=getFavs().includes(r.id)?'❤️':'🤍'; return`<div class="card ${hero?'card-glow hero-card':''}" data-id="${r.id}"> ${hero?`<div class="hero-emoji">${r.emoji}</div>`:''} <div style="display:flex;justify-content:space-between;align-items:flex-start"> <div style="flex:1;min-width:0"> <h3>${r.emoji} ${r.name}</h3> <div class="desc">${r.benefit}</div> </div> <button class="fav-btn" onclick="onFav(${r.id},this)">${fav}</button> </div> <div class="meta"> <span>⏱ ${r.time}分钟</span><span>📊 ${r.diff}</span><span>🔥 ${r.cal}kcal</span> </div> <div class="tags"> ${r.season.map(s=>`<span class="tag tag-${SI[s].cls}">${SI[s].emoji}${s}季</span>`).join('')} ${r.tags.map(t=>`<span class="tag tag-benefit">${t}</span>`).join('')} ${r.suitable.filter(s=>s!=='全家').map(s=>`<span class="tag tag-people">${s}</span>`).join('')} </div> <div class="toggle-row" onclick="togDetail(this)"> 📋 查看做法与食材 <span class="arrow">▼</span> </div> <div class="detail-wrap"> <div class="detail-inner"> <h4>🥬 食材清单</h4> <div class="ing-grid">${r.ing.map(i=>`<div class="ing-item"><span>${i.n}</span><span class="amt">${i.a}</span></div>`).join('')}</div> <h4>👩‍🍳 做法步骤</h4> <ol class="steps">${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol> <div class="tips-box">💡 ${r.tips}</div> <div class="nutri-row"> <div class="nutri-item"><div class="val">${r.cal}</div><div class="lbl">千卡</div></div> <div class="nutri-item"><div class="val">${r.pro}g</div><div class="lbl">蛋白质</div></div> <div class="nutri-item"><div class="val">${r.fat}g</div><div class="lbl">脂肪</div></div> </div> <div class="action-row"> <button class="btn btn-primary btn-sm" onclick="addToCart(${r.id})">🛒 加入采购</button> <button class="btn btn-success btn-sm" onclick="shareRecipe(${r.id})">📤 分享美图</button> <button class="btn btn-ghost btn-sm" onclick="addToPlan(${r.id})">📅 加入计划</button> </div> </div> </div> </div>`; } function togDetail(el){ const w=el.nextElementSibling; w.classList.toggle('open'); el.classList.toggle('open'); el.innerHTML=w.classList.contains('open') ?'📋 收起详情 <span class="arrow" style="transform:rotate(180deg)">▼</span>' :'📋 查看做法与食材 <span class="arrow">▼</span>'; } function onFav(id,btn){ const is=toggleFav(id);btn.textContent=is?'❤️':'🤍'; toast(is?'已收藏 ❤️':'已取消收藏'); btn.style.transform='scale(1.4)';setTimeout(()=>btn.style.transform='',300); } // ==================================================================== // RENDER: Recipes Page // ==================================================================== let curFilter='全部',curSearch=''; function renderRecipes(){ let list=[...R]; if(curFilter!=='全部'){ if('春夏秋冬'.includes(curFilter))list=list.filter(r=>r.season.includes(curFilter)); else if(curFilter==='快手')list=list.filter(r=>r.time<=20); else if(curFilter==='收藏')list=list.filter(r=>getFavs().includes(r.id)); else list=list.filter(r=>r.tags.includes(curFilter)||r.suitable.includes(curFilter)); } if(curSearch)list=list.filter(r=>r.name.includes(curSearch)||r.tags.some(t=>t.includes(curSearch))||r.ing.some(i=>i.n.includes(curSearch))||r.benefit.includes(curSearch)); const filters=['全部','春','夏','秋','冬','祛湿','补血','润肺','补气','驱寒','快手','儿童','老人','女性','收藏']; let h=`<div class="search-wrap"><span class="si">🔍</span> <input type="text" placeholder="搜索汤名、食材、功效..." value="${curSearch}" oninput="curSearch=this.value;renderRecipes()"> </div> <div class="filter-scroll">${filters.map(f=>`<button class="f-btn ${f===curFilter?'active':''}" onclick="curFilter='${f}';renderRecipes()">${f==='收藏'?'❤️ ':''}${f}</button>`).join('')}</div>`; if(!list.length){ h+=`<div class="empty-state"><div class="e-icon">🔍</div><p>没有找到相关汤谱<br>试试其他关键词吧</p></div>`; }else{ h+=`<p style="font-size:12px;color:var(--txtl);margin-bottom:12px">共 ${list.length} 道汤谱</p>`; list.forEach(r=>h+=renderCard(r)); } $('#page-recipes').innerHTML=h; } // ==================================================================== // RENDER: Week Plan // ==================================================================== function genPlan(){ const s=curSeason(); const pool=R.filter(r=>r.season.includes(s)||r.season.length>=3); const sel=shuffle(pool).slice(0,7); while(sel.length<7)sel.push(pool[sel.length%pool.length]); const plan=DAYS.map((d,i)=>({day:d,rid:sel[i].id})); ss('weekPlan',plan);ss('wpDate',todayKey());return plan; } function getPlan(){ const p=gs('weekPlan',null); if(!p||!p.length)return genPlan(); return p; } function renderPlan(){ const plan=getPlan(),s=curSeason(),si=SI[s]; const today=new Date().getDay();const tidx=today===0?6:today-1; let totCal=0,totPro=0; plan.forEach(p=>{const r=R.find(x=>x.id===p.rid);if(r){totCal+=r.cal;totPro+=r.pro}}); // Week dates const now=new Date();const mon=new Date(now); mon.setDate(now.getDate()-(now.getDay()||7)+1); let h=`<div class="season-card" style="background:${si.bg};color:${si.color}"> <div class="s-emoji">📅</div> <div><h3>${si.name}一周煲汤计划</h3><p>本周共 ${totCal} kcal · 蛋白质 ${totPro}g</p></div> </div> <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap"> <button class="btn btn-primary btn-sm" onclick="ss('weekPlan',null);renderPlan();toast('已重新生成计划 📅')">🔄 重新生成</button> <button class="btn btn-success btn-sm" onclick="addWeekToCart()">🛒 一键生成采购单</button> <button class="btn btn-outline btn-sm" onclick="sharePlan()">📤 分享本周计划</button> </div> <div class="week-grid">`; plan.forEach((p,i)=>{ const r=R.find(x=>x.id===p.rid);if(!r)return; const isToday=i===tidx; const d=new Date(mon);d.setDate(mon.getDate()+i); h+=`<div class="day-row ${isToday?'today':''}"> <div class="day-label"><div class="dn">${p.day}</div><div class="dd">${d.getMonth()+1}/${d.getDate()}</div></div> <div class="day-info" onclick="curSearch='${r.name}';curFilter='全部';switchTab('recipes')"> <h4>${r.emoji} ${r.name}</h4> <p>${r.tags.join('·')} · ${r.time}分钟 · ${r.cal}kcal</p> </div> <div class="day-actions"> <button onclick="swapDay(${i})" title="换一个">🔄</button> <button onclick="shareRecipe(${r.id})" title="分享">📤</button> </div> </div>`; }); h+='</div>'; $('#page-plan').innerHTML=h; } function swapDay(i){ const plan=gs('weekPlan',[]); const used=plan.map(p=>p.rid); const avail=R.filter(r=>!used.includes(r.id)); const pool=avail.length?avail:R; const nr=pool[Math.floor(Math.random()*pool.length)]; plan[i].rid=nr.id;ss('weekPlan',plan);renderPlan(); toast(`已换成：${nr.emoji} ${nr.name}`); } function addToPlan(rid){ const plan=getPlan(); // Find first day that could be replaced const emptyIdx=plan.findIndex((_,i)=>{const td=new Date().getDay();const tidx=td===0?6:td-1;return i>tidx}); if(emptyIdx>=0){plan[emptyIdx].rid=rid;ss('weekPlan',plan);toast(`已加入${plan[emptyIdx].day}的计划 📅`)} else{plan[plan.length-1].rid=rid;ss('weekPlan',plan);toast(`已加入周日的计划 📅`)} } // ==================================================================== // RENDER: Shopping Cart // ==================================================================== function addToCart(rid){ const r=R.find(x=>x.id===rid);if(!r)return; let cart=gs('cart',{}); r.ing.forEach(i=>{if(!cart[i.n])cart[i.n]={name:i.n,amount:i.a,cat:i.c,done:false}}); ss('cart',cart);updateCartBadge(); toast(`🛒 ${r.name}的食材已加入采购单`); } function addWeekToCart(){ const plan=gs('weekPlan',[]);let cart=gs('cart',{}); plan.forEach(p=>{const r=R.find(x=>x.id===p.rid);if(!r)return; r.ing.forEach(i=>{if(!cart[i.n])cart[i.n]={name:i.n,amount:i.a,cat:i.c,done:false}})}); ss('cart',cart);updateCartBadge(); toast('🛒 一周食材已全部加入采购单'); switchTab('cart'); } function renderCart(){ const cart=gs('cart',{});const items=Object.values(cart); updateCartBadge(); if(!items.length){ $('#page-cart').innerHTML=`<div class="empty-state"><div class="e-icon">🛒</div> <p>采购清单是空的</p><p style="font-size:13px;margin-top:8px">去「周计划」一键生成采购清单吧</p> <button class="btn btn-primary" style="margin-top:16px" onclick="switchTab('plan')">📅 查看周计划</button></div>`; return; } const groups={};items.forEach(i=>{const c=i.cat||'其他';if(!groups[c])groups[c]=[];groups[c].push(i)}); const doneCount=items.filter(i=>i.done).length; const pct=Math.round(doneCount/items.length*100); let h=`<div class="shop-header"><h3>🛒 采购清单</h3> <div style="display:flex;gap:8px"> <button class="btn btn-outline btn-sm" onclick="copyCart()">📋 复制</button> <button class="btn btn-sm" style="background:#ff5252;color:#fff" onclick="if(confirm('确定清空？')){ss('cart',{});renderCart();toast('已清空')}">🗑</button> </div></div> <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--txtl);margin-bottom:6px"> <span>已采购 ${doneCount}/${items.length}</span><span>${pct}%</span> </div> <div class="shop-progress"><div class="bar" style="width:${pct}%"></div></div>`; for(const[cat,citems]of Object.entries(groups)){ const emoji=CMAP[cat]||'📦'; const catDone=citems.filter(i=>i.done).length; h+=`<div class="shop-group"><h4>${emoji} ${cat} <span style="font-weight:400;font-size:11px">${catDone}/${citems.length}</span></h4>`; citems.forEach(item=>{ h+=`<div class="shop-item ${item.done?'done':''}" onclick="toggleCartItem('${item.name}')"> <div class="s-check ${item.done?'checked':''}">${item.done?'✓':''}</div> <span class="s-name">${item.name}</span> <span class="s-qty">${item.amount}</span> </div>`; }); h+='</div>'; } h+=`<button class="btn btn-success btn-block" style="margin-top:8px" onclick="shareCart()">📤 分享采购清单</button>`; $('#page-cart').innerHTML=h; } function toggleCartItem(name){ let cart=gs('cart',{}); if(cart[name])cart[name].done=!cart[name].done; ss('cart',cart);renderCart(); } function copyCart(){ const cart=gs('cart',{}); const items=Object.values(cart).filter(i=>!i.done); if(!items.length){toast('全部已采购 ✅');return} const groups={};items.forEach(i=>{const c=i.cat||'其他';if(!groups[c])groups[c]=[];groups[c].push(i)}); let txt='🛒 采购清单（每日好汤）\n'; for(const[cat,ci]of Object.entries(groups)){txt+=`\n【${cat}】\n`;ci.forEach(i=>txt+=`□ ${i.name} ${i.amount}\n`)} navigator.clipboard?.writeText(txt).then(()=>toast('📋 已复制，可粘贴到微信')).catch(()=>{ const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('📋 已复制'); }); } // ==================================================================== // SHARE: Generate Beautiful Image // ==================================================================== function shareRecipe(rid){ const r=R.find(x=>x.id===rid);if(!r)return; generateShareImage(r).then(()=>{showSharePanel(r)}); } function generateShareImage(r){ return new Promise(resolve=>{ const c=$('#shareCanvas');const ctx=c.getContext('2d'); const W=750,H=1100;c.width=W;c.height=H; // Background gradient const grad=ctx.createLinearGradient(0,0,0,H); grad.addColorStop(0,'#FFF5ED');grad.addColorStop(0.4,'#FFFFFF');grad.addColorStop(1,'#FFF8F0'); ctx.fillStyle=grad;ctx.fillRect(0,0,W,H); // Top decorative bar const topGrad=ctx.createLinearGradient(0,0,W,0); topGrad.addColorStop(0,'#E8654A');topGrad.addColorStop(1,'#FF8A6B'); ctx.fillStyle=topGrad; roundRect(ctx,0,0,W,200,0);ctx.fill(); // Title area ctx.fillStyle='rgba(255,255,255,0.15)';ctx.font='120px serif'; ctx.fillText(r.emoji,W-180,150); ctx.fillStyle='#FFFFFF'; ctx.font='bold 42px "PingFang SC",sans-serif'; ctx.fillText(r.emoji+' '+r.name,50,80); ctx.font='24px "PingFang SC",sans-serif';ctx.fillStyle='rgba(255,255,255,0.85)'; ctx.fillText(r.benefit,50,125); // Tags line ctx.fillStyle='rgba(255,255,255,0.7)';ctx.font='20px "PingFang SC",sans-serif'; const tagStr=r.tags.join(' · ')+' · '+r.time+'分钟 · '+r.cal+'kcal'; ctx.fillText(tagStr,50,165); // White card area ctx.fillStyle='#FFFFFF'; roundRect(ctx,30,220,W-60,H-280,20);ctx.fill(); ctx.strokeStyle='rgba(0,0,0,0.05)';ctx.lineWidth=2; roundRect(ctx,30,220,W-60,H-280,20);ctx.stroke(); let y=270; // Ingredients section ctx.fillStyle='#E8654A';ctx.font='bold 28px "PingFang SC",sans-serif'; ctx.fillText('🥬 食材清单',70,y);y+=45; ctx.font='22px "PingFang SC",sans-serif'; r.ing.forEach((ing,i)=>{ const x=i%2===0?70:400; if(i%2===0&&i>0)y+=36; ctx.fillStyle='#2D2016';ctx.fillText(ing.n,x,y); ctx.fillStyle='#E8654A'; const tw=ctx.measureText(ing.a).width; ctx.fillText(ing.a,x+260-tw,y); }); if(r.ing.length%2!==0)y+=36; y+=30; // Divider ctx.strokeStyle='#F0E6DD';ctx.lineWidth=1; ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(70,y);ctx.lineTo(W-100,y);ctx.stroke(); ctx.setLineDash([]);y+=30; // Steps ctx.fillStyle='#E8654A';ctx.font='bold 28px "PingFang SC",sans-serif'; ctx.fillText('👩‍🍳 做法步骤',70,y);y+=40; ctx.font='22px "PingFang SC",sans-serif'; r.steps.forEach((step,i)=>{ // Step number circle ctx.fillStyle='#E8654A'; ctx.beginPath();ctx.arc(88,y-7,14,0,Math.PI*2);ctx.fill(); ctx.fillStyle='#fff';ctx.font='bold 16px sans-serif'; ctx.fillText(''+(i+1),82,y-1); // Step text (wrap) ctx.fillStyle='#2D2016';ctx.font='21px "PingFang SC",sans-serif'; const words=step;const maxW=W-210; let line='',lx=115,ly=y; for(let ch of words){ if(ctx.measureText(line+ch).width>maxW){ctx.fillText(line,lx,ly);ly+=32;line=ch} else line+=ch; } ctx.fillText(line,lx,ly); y=ly+38; }); // Tips box if(y<H-180){ ctx.fillStyle='#FFF8E1'; roundRect(ctx,60,y,W-150,50,10);ctx.fill(); ctx.fillStyle='#E65100';ctx.font='20px "PingFang SC",sans-serif'; const tipText='💡 '+r.tips; ctx.fillText(tipText.substring(0,30)+(tipText.length>30?'...':''),80,y+33); y+=70; } // Nutrition row const ny=H-150; ctx.fillStyle='#FEF9F4'; roundRect(ctx,60,ny,200,80,12);ctx.fill(); roundRect(ctx,280,ny,200,80,12);ctx.fill(); roundRect(ctx,500,ny,200,80,12);ctx.fill(); ctx.textAlign='center'; ctx.fillStyle='#E8654A';ctx.font='bold 30px sans-serif'; ctx.fillText(r.cal+'',160,ny+35); ctx.fillText(r.pro+'g',380,ny+35); ctx.fillText(r.fat+'g',600,ny+35); ctx.fillStyle='#9B8E82';ctx.font='16px "PingFang SC",sans-serif'; ctx.fillText('千卡',160,ny+62); ctx.fillText('蛋白质',380,ny+62); ctx.fillText('脂肪',600,ny+62); ctx.textAlign='left'; // Footer ctx.fillStyle='#C4B8AD';ctx.font='18px "PingFang SC",sans-serif';ctx.textAlign='center'; ctx.fillText('🍲 每日好汤 · 家庭煲汤营养助手',W/2,H-30); ctx.textAlign='left'; resolve(); }); } function roundRect(ctx,x,y,w,h,r){ ctx.beginPath();ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath(); } function showSharePanel(r){ const c=$('#shareCanvas'); const dataUrl=c.toDataURL('image/png'); $('#sharePanel').innerHTML=` <h3>📤 分享美食卡片</h3> <div class="share-preview"><img src="${dataUrl}" style="width:100%;display:block;border-radius:var(--rs)"></div> <div class="share-btns"> <div class="share-btn-item" onclick="saveImage()"> <div class="sb-icon" style="background:#E8F5E9">💾</div>保存图片 </div> <div class="share-btn-item" onclick="shareToWechat()"> <div class="sb-icon" style="background:#E8F5E9">💬</div>微信 </div> <div class="share-btn-item" onclick="shareToXHS()"> <div class="sb-icon" style="background:#FCE4EC">📕</div>小红书 </div> <div class="share-btn-item" onclick="shareToDY()"> <div class="sb-icon" style="background:#E3F2FD">🎵</div>抖音 </div> <div class="share-btn-item" onclick="shareToWB()"> <div class="sb-icon" style="background:#FFF3E0">📝</div>微博 </div> <div class="share-btn-item" onclick="shareToPYQ()"> <div class="sb-icon" style="background:#F3E5F5">🌐</div>朋友圈 </div> <div class="share-btn-item" onclick="copyShareText(${r.id})"> <div class="sb-icon" style="background:#FFF8E1">📋</div>复制文案 </div> <div class="share-btn-item" onclick="closeShare()"> <div class="sb-icon" style="background:#ECEFF1">✖️</div>取消 </div> </div> <button class="btn btn-primary btn-block" onclick="saveImage()">💾 长按或点击保存图片到相册</button> <p style="text-align:center;font-size:12px;color:var(--txtl);margin-top:10px">保存图片后，打开对应APP粘贴发送即可 ✨</p> `; $('#shareOverlay').classList.add('show'); } function saveImage(){ const c=$('#shareCanvas'); const link=document.createElement('a'); link.download='每日好汤_'+new Date().getTime()+'.png'; link.href=c.toDataURL('image/png'); link.click(); toast('图片已保存 💾'); } function shareToWechat(){saveImage();toast('图片已保存，请打开微信发送给好友 💬')} function shareToXHS(){saveImage();toast('图片已保存，请打开小红书发布笔记 📕')} function shareToDY(){saveImage();toast('图片已保存，请打开抖音发布 🎵')} function shareToWB(){saveImage();toast('图片已保存，请打开微博发布 📝')} function shareToPYQ(){saveImage();toast('图片已保存，请打开微信发朋友圈 🌐')} function copyShareText(rid){ const r=R.find(x=>x.id===rid);if(!r)return; const txt=`🍲 ${r.name}\n\n${r.benefit}\n\n⏱ ${r.time}分钟 | 🔥 ${r.cal}kcal\n\n📝 食材：${r.ing.map(i=>i.n+i.a).join('、')}\n\n👩‍🍳 做法：\n${r.steps.map((s,i)=>(i+1)+'. '+s).join('\n')}\n\n💡 ${r.tips}\n\n—— 来自「每日好汤」家庭煲汤助手`; navigator.clipboard?.writeText(txt).then(()=>toast('📋 文案已复制')).catch(()=>toast('复制失败')); } function closeShare(){$('#shareOverlay').classList.remove('show')} function sharePlan(){ const plan=gs('weekPlan',[]); let txt='📅 本周煲汤计划\n\n'; plan.forEach(p=>{const r=R.find(x=>x.id===p.rid);if(r)txt+=`${p.day}：${r.emoji} ${r.name}（${r.tags.join('·')}）\n`}); txt+='\n—— 来自「每日好汤」'; navigator.clipboard?.writeText(txt).then(()=>toast('📋 周计划已复制，可发送到微信')).catch(()=>toast('复制失败')); } function shareCart(){ const cart=gs('cart',{}); const items=Object.values(cart).filter(i=>!i.done); if(!items.length){toast('全部已采购 ✅');return} let txt='🛒 采购清单\n\n'; const groups={};items.forEach(i=>{const c=i.cat||'其他';if(!groups[c])groups[c]=[];groups[c].push(i)}); for(const[cat,ci]of Object.entries(groups)){txt+=`【${cat}】\n`;ci.forEach(i=>txt+=`□ ${i.name} ${i.amount}\n`);txt+='\n'} txt+='—— 来自「每日好汤」'; navigator.clipboard?.writeText(txt).then(()=>toast('📋 采购单已复制')).catch(()=>toast('复制失败')); } // ==================================================================== // Family Settings Modal // ==================================================================== function showFamilySettings(){ const fam=gs('family',{members:['全家'],avoid:[]}); $('#modalBox').innerHTML=` <h3 style="margin-bottom:16px">👨‍👩‍👧‍👦 家庭设置</h3> <p style="font-size:13px;color:var(--txtl);margin-bottom:16px">设置家庭成员，获取更精准的推荐</p> <div style="text-align:left"> <p style="font-size:14px;font-weight:600;margin-bottom:8px">家庭成员</p> <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px"> ${['儿童','老人','女性','男性','孕妇','产妇','三高人群','体虚'].map(m=> `<button class="f-btn ${fam.members.includes(m)?'active':''}" onclick="toggleFamMember('${m}',this)" style="font-size:12px;padding:6px 12px">${m}</button>` ).join('')} </div> <p style="font-size:14px;font-weight:600;margin-bottom:8px">饮食禁忌</p> <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px"> ${['羊肉','海鲜','辣','苦瓜','猪肝','猪蹄'].map(a=> `<button class="f-btn ${fam.avoid.includes(a)?'active':''}" onclick="toggleFamAvoid('${a}',this)" style="font-size:12px;padding:6px 12px">${a}</button>` ).join('')} </div> </div> <button class="btn btn-primary btn-block" onclick="saveFamilySettings();closeModal()">✅ 保存设置</button> `; $('#modalOverlay').classList.add('show'); } function toggleFamMember(m,btn){ let fam=gs('family',{members:[],avoid:[]}); fam.members.includes(m)?fam.members=fam.members.filter(x=>x!==m):fam.members.push(m); btn.classList.toggle('active');ss('family',fam); } function toggleFamAvoid(a,btn){ let fam=gs('family',{members:[],avoid:[]}); fam.avoid.includes(a)?fam.avoid=fam.avoid.filter(x=>x!==a):fam.avoid.push(a); btn.classList.toggle('active');ss('family',fam); } function saveFamilySettings(){toast('✅ 家庭设置已保存');renderHome()} function closeModal(){$('#modalOverlay').classList.remove('show')} // ==================================================================== // Init // ==================================================================== document.addEventListener('DOMContentLoaded',()=>{ renderHome(); updateCartBadge(); // Check if first visit if(!gs('visited',false)){ ss('visited',true); setTimeout(()=>toast('👋 欢迎使用每日好汤！试试开个盲盒吧~',3000),1000); } }); </script></body> </html> </antArtifact>
